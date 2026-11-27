@@ -1,0 +1,18 @@
+# Núcleo
+numpy>=1.26
+PyYAML>=6.0
+python-dotenv>=1.0
+requests>=2.31
+
+# Captura da live
+streamlink>=6.8
+
+# Reconhecimento de fala (Whisper local)
+faster-whisper>=1.1.0
+
+# Painel web
+starlette>=0.37
+uvicorn[standard]>=0.29
+
+# Testes
+pytest>=8.0

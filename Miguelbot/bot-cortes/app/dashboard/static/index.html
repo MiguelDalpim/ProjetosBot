@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cortes · Painel</title>
+<style>
+:root{
+  --bg:#0e0f13; --panel:#16181f; --panel2:#1c1f28; --line:#262a35; --text:#e7e9ee; --muted:#8b91a1;
+  --accent:#9b6bff; --accent2:#7c4dff; --ok:#3ecf8e; --warn:#f5b84a; --bad:#ff5c6c; --rec:#ff3b4e;
+  --r:14px; --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:16px 28px;border-bottom:1px solid var(--line);background:#111318;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+header h1 span{color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.pill.rec{color:#ffd7db;border-color:#5a1f27;background:#2a1217}.pill.rec .dot{background:var(--rec);animation:pulse 1.2s infinite}
+.pill.wait{color:#ffe6b8;border-color:#5a4520;background:#2a2112}.pill.wait .dot{background:var(--warn)}
+@keyframes pulse{50%{opacity:.25}}
+.spacer{flex:1}
+main{max-width:1280px;margin:0 auto;padding:22px 28px 60px}
+.control{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:18px;flex-wrap:wrap}
+input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+button{font:inherit;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:var(--panel2);color:var(--text);border:1px solid var(--line);transition:.15s}
+button:hover{border-color:#3a4050}
+button.primary{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:600}
+button.primary:hover{background:var(--accent)}
+button.danger{background:#3a141a;border-color:#5a1f27;color:#ffb3bb}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.card .v{font-size:22px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.health{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.health .card{display:flex;gap:10px;align-items:center;padding:11px 14px}
+.health .card .dot{flex:none}
+.ok .dot{background:var(--ok)} .bad .dot{background:var(--bad)} .warn .dot{background:var(--warn)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px;color:var(--muted)}
+.tab.on{color:var(--text);border-bottom-color:var(--accent)}
+.view{display:none}.view.on{display:block}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.clip{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:9/16;max-height:300px;background:#0b0c10 center/cover no-repeat;position:relative;cursor:pointer}
+.thumb .badge{position:absolute;top:8px;left:8px}
+.thumb .score{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:8px;font-weight:700;font-size:12.5px}
+.thumb .play{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:.15s;background:rgba(0,0,0,.35);font-size:38px}
+.thumb:hover .play{opacity:1}
+.clip .body{padding:12px 13px;display:flex;flex-direction:column;gap:6px;flex:1}
+.clip .t{font-weight:600}
+.clip .m{color:var(--muted);font-size:12.5px}
+.clip .actions{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.clip .actions button{padding:6px 10px;font-size:12.5px}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;background:var(--panel2);border:1px solid var(--line)}
+.tag.pronto{color:var(--ok);border-color:#1e4a37}.tag.enviado{color:#9cc3ff;border-color:#24395e}
+.tag.erro{color:var(--bad);border-color:#5a1f27}.tag.renderizando,.tag.candidato{color:var(--warn);border-color:#5a4520}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.field{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.field label{display:flex;flex-direction:column}
+.field small{color:var(--muted)}
+.switch{position:relative;width:42px;height:24px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#2b2f3b;border-radius:99px;transition:.15s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.switch input:checked+span{background:var(--accent2)}
+.switch input:checked+span:before{transform:translateX(18px)}
+.chips{display:flex;gap:6px}
+.chips button.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.layout-wrap{display:grid;grid-template-columns:1fr 300px;gap:18px}
+.stage{position:relative;background:#0b0c10;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;user-select:none;min-height:200px;display:grid;place-items:center;color:var(--muted)}
+.stage img{width:100%;display:block}
+.rect{position:absolute;border:2px solid var(--accent);background:rgba(155,107,255,.18);pointer-events:none}
+.logs{background:#0b0c10;border:1px solid var(--line);border-radius:var(--r);padding:14px;font:12px/1.55 var(--mono);height:520px;overflow:auto;white-space:pre-wrap;color:#c9cdd8}
+.logs .w{color:var(--warn)}.logs .e{color:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;z-index:20}
+.modal.on{display:grid}
+.modal video{max-height:88vh;max-width:92vw;border-radius:12px;background:#000}
+.toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:30}
+.toast{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);padding:10px 14px;border-radius:10px;max-width:360px;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:in .2s}
+.toast.err{border-left-color:var(--bad)}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+.empty{color:var(--muted);padding:40px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.health{grid-template-columns:repeat(2,1fr)}.form,.layout-wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>✂️ Bot de <span>Cortes</span></h1>
+  <div id="statePill" class="pill"><span class="dot"></span><span id="stateText">parado</span></div>
+  <div class="spacer"></div>
+  <div class="pill" id="pipeText">ocioso</div>
+</header>
+
+<main>
+  <div class="control">
+    <input id="canal" list="canais" placeholder="nome do canal (ex.: streamer)" style="min-width:260px">
+    <datalist id="canais"></datalist>
+    <button class="primary" id="btnStart">⏺ Iniciar captura</button>
+    <button class="danger" id="btnStop">⏹ Parar todas</button>
+    <span class="spacer"></span>
+    <span class="m" id="ctrlMsg" style="color:var(--muted)"></span>
+  </div>
+
+  <div id="recList" style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px"></div>
+  <div id="liveList" style="display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px"></div>
+
+  <div class="grid">
+    <div class="card"><div class="k">Status</div><div class="v" id="cStatus">—</div><div class="s" id="cStatusS">&nbsp;</div></div>
+    <div class="card"><div class="k">Tempo de gravação</div><div class="v" id="cTime">0:00</div><div class="s" id="cSegs">&nbsp;</div></div>
+    <div class="card"><div class="k">Stream monitorada</div><div class="v" id="cStream">—</div><div class="s" id="cTitle">&nbsp;</div></div>
+    <div class="card"><div class="k">Momentos</div><div class="v" id="cMoments">0</div><div class="s" id="cAnalyzed">identificados</div></div>
+    <div class="card"><div class="k">Cortes</div><div class="v" id="cClips">0</div><div class="s" id="cTotal">nesta sessão</div></div>
+    <div class="card"><div class="k">Fila</div><div class="v" id="cQueue">0</div><div class="s">segmentos · cortes</div></div>
+  </div>
+
+  <div class="health">
+    <div class="card" id="hIA"><span class="dot"></span><div><b>IA (Ollama)</b><div class="m" style="color:var(--muted)" id="hIAt">—</div></div></div>
+    <div class="card ok" id="hWh"><span class="dot"></span><div><b>Whisper</b><div class="m" style="color:var(--muted)" id="hWht">—</div></div></div>
+    <div class="card" id="hTg"><span class="dot"></span><div><b>Telegram</b><div class="m" style="color:var(--muted)" id="hTgt">—</div></div></div>
+    <div class="card" id="hDk"><span class="dot"></span><div><b>Disco</b><div class="m" style="color:var(--muted)" id="hDkt">—</div></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-v="vClips">Cortes</button>
+    <button class="tab" data-v="vSess">Histórico</button>
+    <button class="tab" data-v="vCfg">Configurações</button>
+    <button class="tab" data-v="vLay">Layout do vídeo</button>
+    <button class="tab" data-v="vLogs">Logs</button>
+  </div>
+
+  <section class="view on" id="vClips"><div class="clips" id="clips"></div></section>
+
+  <section class="view" id="vSess">
+    <div class="card" style="padding:0"><table><thead><tr><th>#</th><th>Canal</th><th>Início</th><th>Duração</th><th>Idioma</th><th>Momentos</th><th>Cortes</th><th>Status</th></tr></thead><tbody id="sessRows"></tbody></table></div>
+  </section>
+
+  <section class="view" id="vCfg">
+    <div class="form" id="cfgForm"></div>
+  </section>
+
+  <section class="view" id="vLay">
+    <div class="layout-wrap">
+      <div>
+        <div class="stage" id="stage"><span>Escolha um canal e clique em “Carregar prévia”.</span></div>
+        <p class="m" style="color:var(--muted)">Para o layout <b>webcam em cima + jogo embaixo</b> (e o Automático), carregue uma prévia <b>de quando ele está jogando</b> e arraste sobre a imagem para marcar a webcam.</p>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <select id="layCanal"></select>
+        <button id="layLoad">Carregar prévia</button>
+        <label>Layout
+          <select id="layMode" style="width:100%;margin-top:4px">
+            <option value="auto">Automático (jogando → webcam em cima + jogo; conversando → rosto)</option>
+            <option value="fit_blur">Tela inteira + fundo desfocado</option>
+            <option value="center_crop">Recorte central (Just Chatting)</option>
+            <option value="facecam_game">Facecam em cima + jogo embaixo</option>
+          </select></label>
+        <label>Jogo no layout facecam
+          <select id="layFit" style="width:100%;margin-top:4px">
+            <option value="preencher">Preencher (corta laterais)</option>
+            <option value="inteiro">Inteiro (sem cortar)</option>
+          </select></label>
+        <label>Centro horizontal do jogo: <b id="focusV">0.50</b>
+          <input type="range" id="layFocus" min="0" max="1" step="0.01" value="0.5" style="width:100%;padding:0"></label>
+        <div class="m" style="color:var(--muted)">Câmera: <span id="camTxt">não marcada</span></div>
+        <label>Sincronia voz × imagem (ms)
+          <input type="number" id="laySync" step="10" value="0" style="width:100%;margin-top:4px">
+          <small style="color:var(--muted)">Positivo atrasa a voz (voz saindo antes da boca). Comece com 150.</small></label>
+        <button class="primary" id="laySave">Salvar layout</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="vLogs"><div class="logs" id="logs"></div></section>
+</main>
+
+<div class="modal" id="modal"><video id="player" controls autoplay playsinline></video></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = async (url, body) => {
+  const r = await fetch(url, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro || r.statusText);
+  return j;
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => { s = Math.floor(s||0); const h=Math.floor(s/3600), m=Math.floor(s/60)%60, x=s%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${m}:${String(x).padStart(2,'0')}`; };
+function toast(msg, err){ const d=document.createElement('div'); d.className='toast'+(err?' err':''); d.textContent=msg;
+  $('#toasts').appendChild(d); setTimeout(()=>d.remove(), 5000); }
+
+const CAT = {engracado:'😂 Engraçado', reacao_inesperada:'😮 Reação', grito_comemoracao:'📣 Grito/comemoração', surpresa:'😲 Surpresa',
+  discussao:'💬 Discussão', jogada_impressionante:'🎯 Jogada', emocionante:'🔥 Emocionante', frase_marcante:'🗣 Frase marcante',
+  interacao_chat:'💜 Chat', outro:'⭐ Destaque'};
+
+// ---------------- abas
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x===t));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id===t.dataset.v));
+  ({vSess:loadSess, vCfg:loadCfg, vLogs:loadLogs, vLay:loadLayCanais})[t.dataset.v]?.();
+});
+
+// ---------------- status em tempo real
+let lastStatus = null;
+function renderStatus(s){
+  lastStatus = s;
+  const c = s.captura, ativo = c.ativo;
+  const pill = $('#statePill'); pill.className = 'pill' + (c.estado==='gravando'?' rec':(ativo?' wait':''));
+  const nomes = {gravando:'gravando', aguardando:'aguardando a live', iniciando:'iniciando', parado:'parado', finalizada:'parado', erro:'erro'};
+  $('#stateText').textContent = nomes[c.estado] || c.estado;
+  $('#cStatus').textContent = ativo ? (c.estado==='gravando'?'🔴 Gravando':'🟡 Aguardando') : '⚪ Parado';
+  $('#cStatusS').textContent = c.erro ? c.erro.slice(0,80) : (ativo ? `${(c.gravacoes||[]).length} canal(is) · chat: ${c.mensagens_chat} msgs` : '');
+  $('#cTime').textContent = fmt(c.tempo_gravado_s || 0);
+  $('#cSegs').textContent = c.segmentos ? `${c.segmentos} segmentos` : ' ';
+  $('#cStream').textContent = c.canal || '—';
+  $('#cTitle').textContent = c.titulo || ' ';
+  $('#cMoments').textContent = s.contagem.momentos;
+  $('#cAnalyzed').textContent = `${s.contagem.analisados} trechos avaliados`;
+  $('#cClips').textContent = s.contagem.prontos + s.contagem.enviados;
+  $('#cTotal').textContent = `${s.cortes_total} no total`;
+  $('#cQueue').textContent = `${s.fila.seg} · ${s.fila.cortes}`;
+  $('#pipeText').textContent = '⚙️ ' + s.pipeline;
+  $('#btnStart').disabled = false; $('#btnStop').disabled = !ativo;
+  const nomesE = {gravando:'🔴 gravando', aguardando:'🟡 aguardando', iniciando:'⏳ iniciando'};
+  $('#recList').innerHTML = (c.gravacoes||[]).map(g => `<span class="pill" style="color:var(--text)">
+    <b>${esc(g.canal)}</b> ${nomesE[g.estado]||esc(g.estado)} · ${fmt(g.tempo_gravado_s)} · ${(g.contagem||{}).prontos+(g.contagem||{}).enviados||0} cortes
+    <button data-stop="${esc(g.canal)}" style="padding:2px 8px;font-size:12px">⏹</button></span>`).join('');
+  setH('#hIA', s.ia.ok?'ok':'warn', s.ia.ok ? s.ia.modelo : (s.ia.mensagem || 'desligado') );
+  setH('#hWh', 'ok', `${s.whisper.modelo} · ${s.whisper.dispositivo}`);
+  setH('#hTg', s.telegram.ok && s.telegram.chats ? 'ok' : (s.telegram.ok?'warn':'bad'),
+       s.telegram.ok ? `@${s.telegram.bot}` + (s.telegram.chats?'':' · falta TELEGRAM_CHAT_ID') : 'não configurado');
+  const gravando = new Set((c.gravacoes||[]).map(g=>g.canal));
+  const mon = s.monitor || {ao_vivo:[]};
+  $('#liveList').innerHTML = mon.configurado ? (mon.ao_vivo.length ? '<span class="m" style="color:var(--muted);align-self:center">Ao vivo agora:</span>' : '') +
+    mon.ao_vivo.map(l => `<span class="pill" style="color:var(--text)">🔴 <b>${esc(l.nome)}</b> · 👥 ${l.espectadores.toLocaleString('pt-BR')}${l.jogo?' · '+esc(l.jogo):''}
+      ${gravando.has(l.canal)?'· gravando':`<button data-rec="${esc(l.canal)}" style="padding:2px 8px;font-size:12px">⏺ Gravar</button>`}</span>`).join('') : '';
+  setH('#hDk', s.disco_livre_gb > 20 ? 'ok' : (s.disco_livre_gb > 5 ? 'warn':'bad'), `${s.disco_livre_gb} GB livres`);
+}
+function setH(id, cls, txt){ const e=$(id); e.className='card '+cls; e.querySelector('.m').textContent=txt; }
+
+let ws;
+function connect(){
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = m => { const d = JSON.parse(m.data); renderStatus(d.status);
+    let reload = false;
+    for (const e of d.eventos){
+      if (e.evento==='corte_pronto'){ toast('🎬 Novo corte pronto!'); reload = true; }
+      else if (e.evento==='momento_identificado'){ toast(`✨ Momento identificado (nota ${Math.round(e.nota)})`); reload = true; }
+      else if (e.evento==='corte_enviado'||e.evento==='corte_erro'){ reload = true; if(e.evento==='corte_erro') toast('Erro ao editar corte: '+e.erro, true); }
+      else if (e.evento==='gravacao_erro') toast('Erro na gravação: '+e.erro, true);
+    }
+    if (reload) loadClips();
+  };
+  ws.onclose = () => setTimeout(connect, 2000);
+}
+
+// ---------------- controle
+$('#btnStart').onclick = async () => {
+  try { await api('/api/gravar', {canal: $('#canal').value}); toast('Captura iniciada: ' + $('#canal').value); $('#canal').value=''; }
+  catch(e){ toast(e.message, true); }
+};
+$('#liveList').onclick = async e => {
+  const b = e.target.closest('[data-rec]'); if (!b) return;
+  try { await api('/api/gravar', {canal: b.dataset.rec}); toast('Gravando ' + b.dataset.rec); } catch(err){ toast(err.message, true); }
+};
+$('#recList').onclick = async e => {
+  const b = e.target.closest('[data-stop]'); if (!b) return;
+  b.disabled = true;
+  try { await api('/api/parar', {canal: b.dataset.stop}); toast('Gravação de ' + b.dataset.stop + ' encerrada'); }
+  catch(err){ toast(err.message, true); }
+};
+$('#btnStop').onclick = async () => {
+  $('#btnStop').disabled = true; $('#ctrlMsg').textContent = 'finalizando arquivos…';
+  try { await api('/api/parar', {}); toast('Captura encerrada'); } catch(e){ toast(e.message, true); }
+  $('#ctrlMsg').textContent = '';
+};
+
+// ---------------- cortes
+async function loadClips(){
+  const rows = await api('/api/cortes');
+  const el = $('#clips');
+  if (!rows.length){ el.innerHTML = '<div class="empty" style="grid-column:1/-1">Nenhum corte ainda. Inicie uma captura — os cortes aparecem aqui assim que ficarem prontos.</div>'; return; }
+  el.innerHTML = rows.map(c => {
+    const ready = c.status==='pronto'||c.status==='enviado';
+    const fb = c.feedback==='aprovado'?' ✅':(c.feedback==='descartado'?' ❌':'');
+    return `<div class="clip">
+      <div class="thumb" ${ready?`data-play="${c.id}" style="background-image:url(/api/cortes/${c.id}/thumb)"`:''}>
+        <span class="tag badge ${c.status}">${esc(c.status)}</span><span class="score">${Math.round(c.score)}</span>
+        ${ready?'<div class="play">▶</div>':''}</div>
+      <div class="body">
+        <div class="t">${esc(c.title || 'Corte')}${fb}</div>
+        <div class="m">${esc(c.channel)} · ${c.duration_real?Math.round(c.duration_real):c.target_s}s · aos ${fmt(c.peak_s)} · ${CAT[c.category]||''}</div>
+        <div class="m">📌 ${esc(c.reason||'')}</div>
+        ${c.error&&c.status==='erro'?`<div class="m" style="color:var(--bad)">${esc(c.error.slice(0,140))}</div>`:''}
+        <div class="actions">
+          ${ready?`<button data-send="${c.id}">📤 Telegram</button><a href="/api/cortes/${c.id}/video" download><button>⬇</button></a>
+          <button data-fb="aprovado" data-id="${c.id}">✅</button><button data-fb="descartado" data-id="${c.id}">❌</button>
+          <button data-redo="${c.id}" title="Editar de novo com os ajustes atuais">🔁</button>`:''}
+        </div></div></div>`;
+  }).join('');
+}
+$('#clips').onclick = async ev => {
+  const t = ev.target.closest('[data-play],[data-send],[data-fb],[data-redo]'); if (!t) return;
+  if (t.dataset.redo){ try{ await api(`/api/cortes/${t.dataset.redo}/refazer`, {}); toast('Corte vai ser editado de novo'); loadClips(); }catch(e){ toast(e.message,true); } return; }
+  if (t.dataset.play){ $('#player').src = `/api/cortes/${t.dataset.play}/video`; $('#modal').classList.add('on'); }
+  else if (t.dataset.send){ try{ await api(`/api/cortes/${t.dataset.send}/enviar`, {}); toast('Enviado ao Telegram'); loadClips(); }catch(e){ toast(e.message,true); } }
+  else if (t.dataset.fb){ await api(`/api/cortes/${t.dataset.id}/avaliar`, {avaliacao:t.dataset.fb}); loadClips(); }
+};
+$('#modal').onclick = e => { if (e.target.id==='modal'){ $('#player').pause(); $('#modal').classList.remove('on'); } };
+
+// ---------------- histórico
+async function loadSess(){
+  const rows = await api('/api/sessoes');
+  $('#sessRows').innerHTML = rows.map(s => `<tr><td>${s.id}</td><td>${esc(s.channel)}</td>
+    <td>${new Date(s.started_at*1000).toLocaleString('pt-BR')}</td><td>${fmt(s.duracao_s)}</td>
+    <td>${esc(s.language||'—')}</td><td>${s.momentos}</td><td>${s.prontos+s.enviados}</td><td>${esc(s.status)}</td></tr>`).join('')
+    || '<tr><td colspan="8" style="color:var(--muted)">Nenhuma sessão ainda.</td></tr>';
+}
+
+// ---------------- configurações
+const LABELS = {
+  'streamers_autorizados':['Streamers autorizados','separe por vírgula — só quem permitiu cortes'],
+  'captura.modo':['Modo de captura','streamlink (recomendado) ou tela'],
+  'captura.qualidade':['Qualidade da gravação','ordem de preferência do Streamlink'],
+  'captura.tela.fonte':['Fonte da captura de tela','“desktop” ou título da janela'],
+  'captura.tela.dispositivo_audio':['Áudio (modo tela)','dispositivo DirectShow'],
+  'chat.ativo':['Ler o chat da Twitch','picos de chat ajudam a achar momentos'],
+  'transcricao.modelo':['Modelo do Whisper','auto escolhe pela GPU'],
+  'transcricao.idioma':['Idioma falado','auto detecta sozinho'],
+  'ia.usar_llm':['Usar IA local (Ollama)',''], 'ia.modelo_llm':['Modelo da IA',''],
+  'ia.nota_minima':['Nota mínima do corte','0 a 100'], 'ia.max_cortes_por_hora':['Máx. cortes por hora de live',''],
+  'cortes.duracoes_ativas':['Durações dos cortes','segundos'], 'cortes.remover_silencios':['Remover silêncios',''],
+  'cortes.zoom':['Zoom no momento principal',''], 'legendas.ativo':['Legendas automáticas',''],
+  'legendas.traduzir_para':['Idioma das legendas','pt = português do Brasil'], 'legendas.maiusculas':['Legendas em maiúsculas',''],
+  'telegram.envio_automatico':['Enviar ao Telegram automaticamente',''],
+};
+async function loadCfg(){
+  const {ajustes, tipos} = await api('/api/config');
+  const f = $('#cfgForm'); f.innerHTML = '';
+  for (const [k, v] of Object.entries(ajustes)){
+    const [lab, hint] = LABELS[k] || [k, ''];
+    const row = document.createElement('div'); row.className = 'field';
+    let ctl;
+    if (k === 'cortes.duracoes_ativas'){
+      ctl = `<div class="chips">${[30,45,60].map(d=>`<button data-d="${d}" class="${(v||[]).includes(d)?'on':''}">${d}s</button>`).join('')}</div>`;
+    } else if (tipos[k]==='bool'){
+      ctl = `<label class="switch"><input type="checkbox" ${v?'checked':''}><span></span></label>`;
+    } else if (tipos[k]==='int'){
+      ctl = `<input type="number" value="${esc(v)}" style="width:110px">`;
+    } else {
+      ctl = `<input value="${esc(Array.isArray(v)?v.join(', '):v)}" style="width:240px">`;
+    }
+    row.innerHTML = `<label><b>${esc(lab)}</b><small>${esc(hint)}</small></label>${ctl}`;
+    const save = async val => { try{ await api('/api/config', {chave:k, valor:val}); toast('Salvo: '+lab); }catch(e){ toast(e.message,true); loadCfg(); } };
+    if (k === 'cortes.duracoes_ativas'){
+      row.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { b.classList.toggle('on');
+        save([...row.querySelectorAll('.on')].map(x=>+x.dataset.d)); });
+    } else if (tipos[k]==='bool'){
+      row.querySelector('input').onchange = e => save(e.target.checked);
+    } else {
+      row.querySelector('input').onchange = e => save(e.target.value);
+    }
+    f.appendChild(row);
+  }
+}
+
+// ---------------- layout
+let cam = null, drag = null;
+async function loadLayCanais(){
+  const {ajustes} = await api('/api/config');
+  const list = ajustes['streamers_autorizados'] || [];
+  $('#layCanal').innerHTML = list.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#canais').innerHTML = list.map(c=>`<option value="${esc(c)}">`).join('');
+  if (list.length) loadLay();
+}
+async function loadLay(){
+  const st = await api('/api/streamer/' + encodeURIComponent($('#layCanal').value));
+  $('#layMode').value = st.layout || 'auto'; $('#layFit').value = st.game_fit || 'preencher';
+  $('#layFocus').value = st.game_focus_x ?? 0.5; $('#laySync').value = st.atraso_audio_ms || 0; $('#focusV').textContent = (+$('#layFocus').value).toFixed(2);
+  cam = st.cam; drawCam();
+}
+$('#layCanal').onchange = loadLay;
+$('#layFocus').oninput = e => $('#focusV').textContent = (+e.target.value).toFixed(2);
+$('#layLoad').onclick = async () => {
+  const c = $('#layCanal').value; if (!c) return;
+  const r = await fetch('/api/preview/' + encodeURIComponent(c) + '?t=' + Date.now());
+  if (!r.ok){ toast((await r.json()).erro, true); return; }
+  const url = URL.createObjectURL(await r.blob());
+  $('#stage').innerHTML = `<img src="${url}" draggable="false"><div class="rect" id="rect" style="display:none"></div>`;
+  drawCam();
+};
+function drawCam(){
+  const r = $('#rect'); $('#camTxt').textContent = cam ? cam.map(x=>x.toFixed(2)).join(', ') : 'não marcada';
+  if (!r) return; if (!cam){ r.style.display='none'; return; }
+  Object.assign(r.style, {display:'block', left:cam[0]*100+'%', top:cam[1]*100+'%', width:cam[2]*100+'%', height:cam[3]*100+'%'});
+}
+const stage = $('#stage');
+const rel = e => { const b = stage.querySelector('img').getBoundingClientRect();
+  return [Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)), Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))]; };
+stage.onmousedown = e => { if (!stage.querySelector('img')) return; drag = rel(e); };
+window.onmousemove = e => { if (!drag) return; const p = rel(e);
+  cam = [Math.min(drag[0],p[0]), Math.min(drag[1],p[1]), Math.abs(p[0]-drag[0]), Math.abs(p[1]-drag[1])]; drawCam(); };
+window.onmouseup = () => { if (drag && cam && (cam[2]<0.03||cam[3]<0.03)) cam = null; drag = null; drawCam(); };
+$('#laySave').onclick = async () => {
+  try { await api('/api/streamer/' + encodeURIComponent($('#layCanal').value),
+    {layout:$('#layMode').value, game_fit:$('#layFit').value, game_focus_x:+$('#layFocus').value, cam,
+     atraso_audio_ms:+$('#laySync').value || 0});
+    toast('Layout salvo — vale para os próximos cortes'); } catch(e){ toast(e.message, true); }
+};
+
+// ---------------- logs
+async function loadLogs(){
+  const {linhas} = await api('/api/logs');
+  const el = $('#logs');
+  el.innerHTML = linhas.map(l => `<div class="${/ERROR|CRITICAL/.test(l)?'e':(/WARNING/.test(l)?'w':'')}">${esc(l)}</div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+setInterval(() => { if ($('#vLogs').classList.contains('on')) loadLogs(); }, 4000);
+
+// ---------------- início
+connect(); loadClips(); loadLayCanais();
+</script>
+</body>
+</html>

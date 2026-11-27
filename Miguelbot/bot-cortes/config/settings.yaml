@@ -1,0 +1,100 @@
+# =====================================================================
+#  Bot de Cortes Automáticos — configurações principais
+#  (o painel e o /config do Telegram gravam ajustes por cima deste
+#   arquivo no banco; este arquivo continua sendo o padrão)
+# =====================================================================
+
+# Somente estes canais podem ser gravados (nome do canal na Twitch, minúsculo).
+# Grave apenas streamers que autorizaram a gravação e reutilização do conteúdo.
+streamers_autorizados:
+  - PatoPapao
+  - Kennzy
+  - Bisteconee
+  - yayahuz
+  - Surskity11
+  - aXtLOL
+
+# Configuração visual por streamer (opcional). Também pode ser ajustada no painel.
+#   layout: fit_blur | center_crop | facecam_game
+#   cam: [x, y, largura, altura] da facecam em fração da tela (0 a 1)
+#   game_focus_x: centro horizontal do jogo a manter no layout facecam_game (0 a 1)
+streamers:
+  exemplo_streamer:
+    layout: fit_blur
+    cam: null
+    game_focus_x: 0.5
+    game_fit: preencher       # facecam_game: preencher (corta laterais) | inteiro
+
+captura:
+  modo: streamlink            # streamlink | tela
+  qualidade: "1080p60,1080p,936p60,900p60,720p60,720p,best"
+  duracao_segmento: 300       # segundos por arquivo (recuperação e análise em blocos)
+  tentar_novamente_offline: 60   # segundos entre tentativas quando o canal está offline
+  aguardar_fim_minutos: 10    # quanto tempo esperar a live voltar antes de encerrar a sessão
+  retomar_automaticamente: true  # se o PC/programa cair durante a live, volta a gravar ao reabrir
+  # ---- modo "tela" (captura de tela/janela via FFmpeg) ----
+  tela:
+    fonte: desktop            # "desktop" ou o título exato da janela do navegador
+    fps: 30
+    resolucao: "1920x1080"    # escala da gravação
+    qualidade_crf: 23         # menor = melhor qualidade (18–28)
+    # Dispositivo de áudio DirectShow que capta o som do PC.
+    # Rode "python -m app dispositivos" para listar. Ex.: "Mixagem estéreo (Realtek(R) Audio)"
+    dispositivo_audio: ""
+
+chat:
+  ativo: true
+  atraso_reacao: 4            # segundos: o chat reage um pouco depois do momento
+
+transcricao:
+  modelo: auto                # auto | tiny | base | small | medium | large-v3 | large-v3-turbo
+  dispositivo: auto           # auto | cuda | cpu
+  idioma: auto                # auto ou código (en, es, pt...)
+
+ia:
+  ollama_url: "http://localhost:11434"
+  modelo_llm: "qwen2.5:7b"
+  usar_llm: true              # se o Ollama não estiver disponível, usa heurística
+  pesos:                      # peso de cada sinal na nota final (somam 100)
+    audio: 25
+    chat: 25
+    fala: 35
+    visual: 15
+  nota_minima: 60             # só gera corte com nota >= isto
+  max_candidatos_por_segmento: 4
+  max_cortes_por_hora: 12
+  distancia_minima_s: 25      # distância mínima entre dois momentos
+
+cortes:
+  duracoes: [30, 45, 60]      # versões geradas para cada momento
+  duracoes_ativas: [45]       # quais versões realmente renderizar
+  remover_silencios: true
+  silencio_minimo_s: 1.5      # silêncios maiores que isto são encurtados
+  zoom: true
+  zoom_intensidade: 1.12
+
+legendas:
+  ativo: true
+  traduzir_para: pt           # idioma de destino das legendas
+  fonte: "Arial Black"
+  tamanho: 64
+  maiusculas: true
+  palavras_por_bloco: 4
+  posicao_vertical: auto      # auto (depende do layout) ou fração da altura: 0 = topo, 1 = base
+
+edicao:
+  encoder: auto               # auto | h264_nvenc | h264_qsv | h264_amf | libx264
+  bitrate_max_mbps: 6         # 6 Mbps a 30 qps = boa qualidade e arquivo leve
+  fps_max: 30                 # 60 deixa o video pesado para tocar no celular
+  limite_telegram_mb: 48      # a API do Telegram aceita até 50 MB por vídeo de bot
+
+telegram:
+  envio_automatico: true      # envia sozinho quando o corte fica pronto
+  botoes_avaliacao: true
+
+armazenamento:
+  manter_segmentos_horas: 24  # apaga os arquivos brutos de sessões finalizadas depois disso
+
+painel:
+  host: "127.0.0.1"
+  porta: 8765
